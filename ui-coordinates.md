@@ -22,6 +22,49 @@ still there) → `check3.png` (field cleared, keyboard up) →
 field, Letters: 9) → `check7.png` (text applied to canvas) →
 `check8.png` ("Export & Save" sheet) → `check9.png` (back at editor).
 
+**Speed proof — MEASURED (2026-12-04 ~09:58-10:01 +06, phone idle).**
+Full flow completed end-to-end and the demo text was typed correctly
+("ঈদ মোবারক" on canvas, `shots/demo-fast.png`) and then deleted to
+restore the user's poster. Measured on-phone script times (each is one
+`su -c` call, includes SSH connect overhead ~3 s):
+- App open (`am start` + 11 s splash wait): **16 s elapsed**.
+- Nav, first attempt (`demo-nav2.sh`, 4 taps, 1.0 s sleeps): **8 s elapsed
+  but FAILED to reach the editor** — it is missing the BACK press: after
+  Add opens the Add menu, the Text (T) tap hits the open menu instead of
+  switching to the Text tools row.
+- Nav, corrected (`demo-nav3.sh`, Add → BACK → Text → Add Text → Edit,
+  1.0 s sleeps): **9 s elapsed, REACHED the editor** ("New Text",
+  Letters: 8, Provat keyboard up — `shots/sp-editor2.png`). **Use
+  demo-nav3.sh from now on; demo-nav2.sh is broken.**
+- Typing (`demo-type.sh`, clear + long-press ী + 8 taps + OK): **11 s
+  elapsed, "ঈদ মোবারক" placed on canvas correctly.**
+- Total wall-clock from `am start` to final screenshot: **122 s** — that
+  includes the failed nav2 attempt, the time to write/push the corrected
+  nav3 script, and the screenshot-verification pauses between steps.
+  A clean repeat (open + nav3 + type, no failures) should take
+  **~35-40 s elapsed**; the pure on-phone tap-sequence time is ~13 s
+  (nav3 ~5.5 s of sleeps + taps, type ~7 s). A human doing the same flow
+  by hand takes ~15-30 s. **Honest verdict: batched automation is roughly
+  human-speed on this slow phone (load ~23), NOT dramatically faster.**
+  The bottleneck is the phone itself + SSH round-trips, not the automation
+  logic. To go clearly faster would need a persistent SSH connection (fewer
+  round-trips) and/or a less loaded phone (soft restart).
+- Delete flow verified: tapping the floating Delete (trash) at (596, 280)
+  opens a "Confirmation — Delete the selected object?" dialog; OK at
+  (785, 2235) deletes the layer. The user's poster "নেশখোর অন্তরালে"
+  was restored exactly (`shots/sp-restored2.png`); nothing was saved or
+  exported. Note: the demo "ঈদ মোবারক" layer landed overlapping the
+  poster's title — always delete it right after the final screenshot.
+- Idle detection that worked this time: phone was on the HOME screen
+  (launcher) with no keyboard, unchanged across two screenshots 30 s
+  apart (clock 9:56 → 9:57 only). The user really had put the phone down.
+  Earlier attempts (09:29-09:31) were BLOCKED, phone busy. Batched
+  scripts on phone + VM (`demo-nav.sh`, `demo-nav2.sh` BROKEN, `demo-nav3.sh`
+  CORRECT, `demo-type.sh`). Phone-side note: plain-ssh file writes to the
+  Termux home fail with "Permission denied" — use `su -c "cat > ..."` for
+  phone-side file writes; the `~/pixellab-shots/` dir is root-owned, so
+  copies into it also need `su -c "cp ..."`.
+
 **Do not trust any coordinate marked NO for automation until it is
 tap-verified in a session where the phone is idle.**
 
@@ -180,3 +223,155 @@ and a floating Edit/Delete toolbar appears.
 - GitHub: once this flow verified, the README "UI coordinates (verified)"
   section, the `ui-coordinates.md` commit, and the `run.sh` mode fix (100755)
   are to be published (see the final-run deliverables).
+
+## Full-app mapping (2026-12-04 ~10:14-10:20 +06) — uiautomator method
+
+Mapping method: `uiautomator dump` gives exact resource-ids + bounds for every
+visible control (centers computed from bounds). One dump per panel; screenshots
+only to identify image-based items (shape/sticker grids). Helpers:
+`mappanel.sh <name> <x> <y>` (tap + dump + screenshot + pull) and
+`parse-ui.py` to list nodes. Bottom-nav tap point: use y≈2295 (a selected tab
+rises to y≈2284; unselected center y≈2298).
+**Bottom nav is really: Home/Theme (themeTabButton), Text (textTabButton),
+Shapes (shapeTabButton), Background (bgTabButton), Effects (effectsTabButton)
+— NOT "Layers/Copy" and "Settings" as guessed earlier from icons.**
+
+### Shape tab (shapeTabButton, 539,2298) — row (HorizontalScrollView)
+Row items (left→right, centers y≈2154): Table (52), Stickers (187), Import
+(326), Draw (452), Shapes (582), Bezier (712), C. Bezier (851), Arrow (990),
+Image Gen. (1074, partially off-screen; scroll row left to reach it).
+Scroll: `input swipe 900 2154 200 2154 300`.
+
+### Shapes (ui_shape_shapes, 582,2154)
+Tapping Shapes ADDS a default white rectangle to the canvas (selected, blue
+bounding box + handles) and opens the shape control panel (controls_layout):
+- Shape picker button (current shape + dropdown): (489,2157) — opens the
+  Shapes picker dialog.
+- Radius: label "Radius : 0%" + value_minus (62,2325), seekbar (490,2327),
+  value_plus (918,2325).
+- Done (checkmark, option_edit_done): (1030,2141) — applies the shape.
+- Cancel (X, option_edit_cancel): (1030,2286) — asks "Are you sure you want
+  to cancel the current operation?" → OK (789,2252) discards the shape,
+  Cancel (290,2252) keeps editing. VERIFIED: shape removed, poster intact.
+- Shapes picker dialog: title "Shapes", close × (996,239, id
+  shape_picker_cancel). Grid 4 cols × 10 rows = 40 shapes, scrollable.
+  Cell centers: cols x=226,435,644,853; rows y=412,621,830,1039,1248,1457,
+  1666,1875,2084,2264 (row height ~209).
+  Row 1: Rectangle, Circle, Cut-corner rectangle, Oval.
+  Row 2: Arch/dome, Quarter-circle, Pie (3/4), Ring/donut.
+  Row 3: Crescent moon, Line, Right arrow, Left arrow.
+  Row 4: Up arrow, Down arrow, Left-right arrow, Pentagon (home plate).
+  Row 5: Chevron, Ribbon/banner, Triangle, Right triangle.
+  Row 6: Diamond, Trapezoid, Parallelogram, Pentagon.
+  Row 7: Hexagon, Heptagon, Octagon, Nonagon.
+  Row 8: 5-point star, 4-point star/sparkle, 6-point star, 8-point star.
+  Row 9: Seal/badge, Heart, Plus, X/cross.
+  Row 10: Checkmark, Frame, Speech bubble (rect), Speech bubble (oval).
+  Fastest: Shape tab → Shapes → (picker: tap cell) → Done. To remove an
+  added shape: Cancel (X) → OK on the confirm dialog.
+
+### Background tab (bgTabButton, 755,2298) — row (bg_controls)
+Row items (left→right, centers y≈2154): Color (52), Blur (175), filters
+(298), Transparent (456), Size (613), Crop (736), Image (859), Gallery
+(987), Rotate (1071, partially off-screen; scroll row left to reach it).
+Control panels share a layout: controls_layout + Done / Reset / Cancel in a
+right column (1030, ~2117/2214/2310). NEVER tap a swatch/filter/blur option
+while mapping — it changes the background live. Always Cancel out.
+- Color (ui_bg_color, 52,2154): segmented Color (399,2165) / Gradient
+  (581,2165). Color swatches (horizontal scroll, y≈2306): mint (100),
+  cyan (243), maroon (386), black (529), white (672), red (800, partial),
+  more to the right; custom_color "+" (898,2306). Gradient: same layout,
+  gradient swatches at the same x positions, custom_gradient "+" (898,2306).
+  Done (1030,2141), Cancel (1030,2286) — 2-button column here.
+- Size (ui_image_size, 613,2154): "Size" dialog, close × (996,926).
+  Aspect ratio shows current (e.g. "2048:1153"); Pixel/Inch/CM/MM info.
+  UNIT: Pixel (172,1454) / Inch (417,1454) / CM (662,1454) / MM (907,1454).
+  Preset: Free/Custom (111,1719), 1:1 Square (265,1719), 3:4 Portrait
+  (408,1719), 4:3 Landscape (571,1719), 9:16 Story (733,1719), 16:9 YouTube
+  Thumbnail (923,1719). "Don't re-crop" switch (672,1900, Off). Width
+  EditText (249,2108, e.g. 4096), swap ⇆ (540,2105), Height EditText
+  (831,2108, e.g. 2306). Cancel (284,2268), OK (795,2268) — do NOT tap OK
+  while mapping (would resize the canvas).
+- Blur (blur_effect, 175,2154): "Blur Model : Normal". Models (horizontal
+  scroll, y≈2240): Normal (95, selected), Gaussian Blur (286), Motion Blur
+  (496), Zoom Blur (685), Lens Blur (861), more to the right. "Blur Amount :
+  50%". Done (1030,2117), Reset (1030,2214), Cancel (1030,2310).
+- filters (ui_shape_color_filters, 298,2154): "Color Filter : Normal".
+  Filters (horizontal scroll, y≈2240): Normal (95, selected), Custom (254),
+  Vivid (413), Dramatic (576), B&W (739), Noir (898), more to the right.
+  "Intensity : 100%". Done (1030,2117), Reset (1030,2214), Cancel
+  (1030,2310).
+- Image (ui_bg_image, 859,2154): background-image picker. Categories
+  (segmented, y≈2160): color (195), islamic (371), post (542), My (680);
+  + new_add (827,2160) adds a custom background. Preset thumbnails
+  (horizontal scroll, y≈2290, cells x≈101,262,414,566,718…; first cell is
+  "+" add). islamic category has mosque skyline / ornate arch / mandala /
+  crescent-moon presets. NEVER tap a preset while mapping (sets it as the
+  background). Done (1030,2141), Cancel (1030,2286).
+- Gallery (ui_bg_galley, 987,2154): opens the Android photo picker
+  (com.google.android.photopicker). BACK exits without selecting anything.
+- Crop (ui_bg_crop, 736,2154): crop dialog for the background image
+  (preview + 3×3 grid + handles). Aspect buttons (y≈1985): 1:1 (94), 16:9
+  (209), A4 (324), 4:5 (439), 4:3 (554), 3:2 (669), 9:16 (784), 3:4 (899),
+  2:3 (1002). crop_rot_ccw (137,2127), crop_rot_cw (338,2127), crop_all
+  (539,2127), crop_lock (740,2127, selected), crop_circle (942,2127),
+  crop_flip_h (143,2258), crop_flip_v (355,2258), crop_cancel (606,2258),
+  crop_ok (896,2258) — do NOT tap OK while mapping.
+- Transparent (456,2154 in unscrolled row): ⚠️ IMMEDIATE ACTION — makes
+  the background transparent at once (background image removed, checkerboard
+  shows, text layers stay). VERIFIED: poster went transparent; Undo (183,163)
+  restored it exactly. Do NOT tap while mapping a real design.
+- vignette (ui_effect_vignette, 758,2154 in scrolled row), Noise
+  (ui_effect_noise, 894), Stripes (ui_effect_stripes, 1022): all the SAME
+  toggle panel — "Enabled :" + Switch (573,2141, Off), Done (1030,2141),
+  Cancel (1030,2286). (A slider may appear when enabled — not verified.)
+  Cancel to exit without changes.
+
+### Effects tab (effectsTabButton, 971,2298) = app Settings screen
+Title "Settings". Items (rows, centers x≈540):
+- Themes Selection (540,328) — "Customize your app appearance and themes"
+- Resources (540,549) — "All resources (fonts, stickers, bg) download"
+- Notes (540,770) — "Add, edit and manage all your notes"
+- YT music (540,991) — "Play YouTube music in the background"
+- Smart Guide (540,1212) — "Display smart guides for precise alignment"
+- clipChildren Enable/Disable — Switch On (962,1448)
+- Zoom Rotate Enable/Disable — Switch On (962,1684)
+The list does not scroll further. Settings sub-screens (Themes, Resources)
+not explored — they are app settings, not design tools. Do NOT toggle the
+switches while mapping (they change app behaviour).
+
+### Home/Theme tab (themeTabButton, 107,2298) — presets row (presets_space)
+- My projects (browse_projects, 87,2154): "My projects" dialog — title,
+  close × (996,689; NOTE: tapping × did NOT close it, BACK did), search
+  EditText "Search projects..." (327,818), .PLP open (693,818), sort
+  (835,818), OK (977,818). Project list (scrollable): each row has thumbnail
+  (140,y), name, Save (797,y), Edit (879,y), Delete (961,y). His projects
+  include ayanimposternew1, Modified 1, RIHAN AHMED Owner Team DCG, 0000
+  DCG, ayanimposternew, আমি_তোমার_নেক্সট_গ্রাফিক্স_, nid working plp2,
+  আমার (the current নেশখোর poster). NEVER tap a project's Edit/Delete/Save
+  while mapping. No "New project" button here — a new blank design is NOT
+  verified yet (see below).
+- PixelLab ST template (275,2154).
+- Aspect presets (⚠️ tapping one may change the canvas size — do NOT tap
+  while mapping a real design): 16:9 (427,2154), 3:2 (579,2154), 3:4
+  (731,2154), 4:3 (883,2154), 4:5 (1026,2154, partial; scroll row for more).
+  NEW BLANK DESIGN: not verified — no clean entry found yet. The aspect
+  presets and the More menu (action_menu) are the candidates; do NOT test
+  them on the user's open poster.
+
+### Top bar — More menu (action_menu, 698,163)
+Bottom sheet "ᴍᴇɴᴜ", close × (985,1705). 3×2 grid:
+- Fullscreen (215,1910), Size (539,1910), Recover autosave (864,1910)
+- Contact us/Report bug (215,2173), About (539,2173), Exit (864,2173)
+No "New design" here.
+
+### Top bar — Layers panel (action_layers, 995,163)
+Opens a left side panel (layers_layout, [0,231][525,2053]); tap the button
+again to close. Lists the TEXT layers only (background image is not a layer),
+top = front-most: "ইয়াসিন আদনান", "অন্তরালে", "নেশখোর". Each row: drag
+handle (dots, x≈40) + name + a 2×2 action grid (Lock / Edit / Hide /
+Delete). Row centers y≈335 / 530 / 725; action icons (estimated from
+screenshot, NOT uiautomator-verified): Lock (375, row_y-45), Edit (465,
+row_y-45), Hide (375, row_y+40), Delete (465, row_y+40). Bottom of panel:
+layers_layout_selection (221,2000), layers_layout_handle (482,2000).
+NEVER tap a row's Delete while mapping.
