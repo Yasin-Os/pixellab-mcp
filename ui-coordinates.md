@@ -375,3 +375,181 @@ screenshot, NOT uiautomator-verified): Lock (375, row_y-45), Edit (465,
 row_y-45), Hide (375, row_y+40), Delete (465, row_y+40). Bottom of panel:
 layers_layout_selection (221,2000), layers_layout_handle (482,2000).
 NEVER tap a row's Delete while mapping.
+
+## Remaining-sections mapping (2026-12-04 ~10:56-11:17 +06) — uiautomator method
+
+Mapped this session: text-editing tools row (Font, Styles, Remover, Edit),
+Add-menu items (Current date, Sticker), Shape-tab sub-items (Table, Import,
+Draw, Bezier, Arrow, Image Gen.), Text tools (Quotes, Google, QR Gen.).
+**Poster rotation incident — URGENT, NOT yet confirmed fixed:** during the
+C. Bezier tap (~11:13) the poster became rotated/tilted (~10°, text cut off
+on the left). Undo was attempted twice but both runs were interrupted by the
+user picking up the phone (Muse app foreground + keyboard). The rotation
+must be verified/fixed before further mapping. See "Poster rotation" below.
+
+### Top bar — corrected coordinates (uiautomator, 2026-12-04 ~10:56)
+Exact centers from dumps (the earlier rounded values are within a few px):
+action_add (84,163), action_undo (183,163), action_redo (282,163),
+clipChildren (381,163, selected — this is the blue-outline "Center/Fit"
+button, actually the clipChildren toggle), resources_dn / P logo (540,163),
+action_menu (698,163), action_save (797,163), action_grid (896,163),
+action_layers (995,163).
+**Grid toggle (896,163) and P logo/resources (540,163): NOT mapped yet.**
+
+### Text-editing tools row (a text layer selected)
+Floating toolbar: quick_edit_action (pencil, 492,278), quick_delete_action
+(trash, 587,278). Bottom row (icons y≈2131, labels y≈2201):
+- Styles (52,2131), Remover (213,2131), Edit (352,2131), Font (475,2131),
+  Delete (600,2131), Copy (726,2131), To front (858,2131), To back
+  (999,2131).
+- Delete / Copy / To front / To back were NOT tapped (they modify the
+  design). Edit opens the text editor (already verified in the end-to-end
+  flow).
+
+### Font panel (Font, 475,2131)
+- Close × (1001,600). Preview of selected text, e.g. "নৈশব্দের " (540,729).
+- Tabs: Fonts (172,884), My fonts (417,884), Recent (662,884), Favorite
+  (907,884).
+- Search: searchFontsText (400,1002), downFonts (786,1002), addFonts
+  (880,1002), changeFontDirs (974,1002).
+- Font folders (horizontal scroll, y≈1104): ʙᴀɴɢʟᴀ (118, selected),
+  ʙᴀɴɢʟᴀ ᴜᴘᴅᴀᴛᴇ (335), ᴀʀᴀʙɪ ᴄᴀʟʟɪɢʀᴀᴘʜʏ (646), ᴀʀᴀʙɪᴄ (888), ᴇɴɢʟɪꜱʜ
+  (999). NOTE: these are the user's Drive font folders, including Bangla.
+- Font list (ListView, scrollable): each row = font name + favorite star
+  (990, row_y). First rows: (myUwb Gg‡R)SutonnyMJ, অখন্ড বাংলা মোড, অখন্ড
+  বাংলা, অগ্নিবীণা ইউনিকোড, অ্যাকোয়েস্ট স্ক্রিপ্ট, আকিয়া, আদর অর্যমা,
+  আদর সুরভি, আলিনুর গোধূলি, আলিনুর ডাকবক্স… (many more below).
+- Cancel (285,2265), OK (794,2265). To change a font: tap a font name row
+  (preview updates), then OK. Do NOT tap a font name while mapping a real
+  design (it changes the text's font).
+
+### Styles panel (Styles, 52,2131)
+- Browse (60,1981), Save (198,1981).
+- Browse → tabs DEFAULT (390,827, selected) / MY STYLES (689,827); 2-col
+  grid of style presets, cells (396,964), (684,964), (396,1095), (684,1095),
+  (396,1226), (684,1226), (396,1357), (684,1357), (396,1488), (684,1488) —
+  scrollable for more. OK (723,1621) applies the selected style.
+- Do NOT tap a preset while mapping (it applies that style to the text).
+
+### Remover = Text Eraser (Remover, 213,2131)
+- Close × (997,738). Title "Text Eraser" (425,827). Shows the selected
+  text on a checkerboard preview — brush over it to erase parts.
+- Undo (881,827), Redo (996,827) — both disabled until you erase.
+- Brush Size : 20% — value_minus (77,1988), value_plus (1003,1988).
+- Brush Blur : 0% — value_minus (77,2131), value_plus (1003,2131).
+- Bottom: Eraser (158,2262), Restore (412,2262), X / Cancel (666,2262),
+  ✓ / Apply (921,2262). Close with × to exit without changes; do NOT
+  brush the preview while mapping a real design.
+
+### Add menu (Add (+), 84,163)
+Items (centers x≈204): Text (251), Current date (340), Sticker (429),
+Shapes (518), From gallery (607), Draw (696).
+- Current date (204,340): adds a date text layer (selected, text tools
+  row). Remove with Undo (183,163). VERIFIED.
+- Sticker (204,429): adds a sticker + opens the sticker picker (same
+  picker as Shape-tab Stickers, below). Cancel (1030,2286) discards it.
+  VERIFIED, poster intact.
+- Shapes (204,518), From gallery (204,607), Draw (204,696): NOT mapped.
+
+### Sticker picker (Add-menu Sticker / Shape-tab Stickers)
+- Categories (segmented radio, y≈2160, horizontal scroll): app icon
+  (135), corner (334), design (518), islamic (707), phone (833), more to
+  the right. new_add "+" (916,2160) adds a custom sticker.
+- Sticker thumbnails (horizontal row, y≈2289): cells (101), (271), (441),
+  (611), (781) — scrollable.
+- Done (1030,2141), Cancel (1030,2286). Cancel discards the added sticker.
+
+### Shape tab sub-items (shapeTabButton row, y≈2154)
+Row (left→right): Table (52), Stickers (187), Import (326), Draw (452),
+Shapes (582, already mapped), Bezier (712), C. Bezier (851), Arrow (990),
+Image Gen. (1074, partially off-screen; scroll row left to reach it:
+`input swipe 900 2154 200 2154 300`).
+- Table (52,2154): adds a table; tools row: Edit / btn_table_adjust
+  (52,2131), Delete (177,2131), Copy (303,2131), To front (435,2131), To
+  back (576,2131), Position (720,2131), Relative (865,2131), Size
+  (999,2131), +1 off-screen (1079,2131). Edit panel: "Row + Colum" —
+  Row+ (302,2192), Row− (427,2192), Col+ (552,2192), Col− (677,2192);
+  "Thickness 0%" — minus (62,2329), plus (918,2329); Done (1030,2141),
+  Cancel (1030,2286). Remove the table with Undo (183,163). VERIFIED.
+- Stickers (187,2154): same sticker picker as above.
+- Import (326,2154): Google Photos picker (bottom sheet) — Search bar
+  "Search Google Photos" (477,822); Photos / Collections tabs; photo grid
+  (December section). BACK exits without selecting. Tapping a photo
+  imports it as an image layer. Do NOT tap a photo while mapping.
+- Draw (452,2154): Draw panel — Undo (358,2137), Redo/Reset (489,2137),
+  Eraser (620,2137); color swatches (y≈2268): mint (100), cyan (243),
+  maroon (386), black (529), white (672), red (800, partial), custom "+"
+  (898,2268); "Pen size : 13"; Done (1030,2141), Cancel (1030,2286).
+  Cancel asks "Are you sure you want to cancel the current operation?" →
+  OK (789,2252) discards (nothing drawn, nothing lost). Do NOT draw on
+  the canvas while mapping.
+- Bezier (712,2154): adds a default bezier curve (blue wavy line, 2
+  control points). Panel: bezier_add (252,2154), bezier_prev (347,2154),
+  current point "1" (442,2154), bezier_duplicate (537,2154), bezier_next
+  (632,2154), bezier_remove (727,2154); "Bezier mode : " with 3 mode
+  buttons at bottom (~365,2320), (~490,2320), (~610,2320); Done
+  (1030,2141), Cancel (1030,2286). Cancel → confirm dialog → OK
+  (789,2252) discards the curve. VERIFIED.
+- C. Bezier (851,2154): **NOT verified — did NOT open a distinct panel
+  in 3 attempts** (icon y=2131, label y=2201, and again after scrolling
+  the row). No bezier panel appeared; no uiautomator node for it (only a
+  label). Likely a closed-curve variant of Bezier using the same editor.
+  Do NOT keep retrying blindly.
+- Arrow (990,2154): adds a white arrow. Panel: "Size : 18" — minus
+  (62,2182), plus (918,2182); "Begin arrow size : 100%"; arrowhead style
+  buttons at the bottom (line / up / circle / square / diamond / triangle
+  …); Done (1030,2141), Cancel (1030,2286). Cancel → confirm → OK
+  (789,2252) discards. VERIFIED.
+- Image Gen. (994,2131 after scrolling the row left): "AI Image Studio"
+  dialog — Title (460,1047), Settings ⚙ (878,1047), Close ✕ (957,1047),
+  Prompt EditText "Describe prompt (Generate new or edit uploaded)…"
+  (540,1208), "+" upload (150,1394), GENERATE (605,1394). Do NOT tap
+  GENERATE (uses AI/data, adds an image). Close with ✕.
+
+### Text tools row (textTabButton, 323,2298)
+Row (icons y≈2131, labels y≈2201): Text (+) (52), Quotes (183), Google
+(321), QR Gen. (465). (Google and QR Gen. show clk=0 in uiautomator but
+still respond to taps.)
+- Quotes (183,2131): "Quotes :" (93,186); Language spinner quote_lang
+  (561,187) = "English"; Section spinner quote_section (898,187) =
+  "motivation"; scrollable quote list (quoteText nodes). Tapping a quote
+  adds it as a text layer — do NOT tap one while mapping.
+- Google (321,2131): in-app Google Search WebView — URL bar (455,248),
+  search 🔍 (891,248), close ❌ (976,248); ALL (287,363), IMAGES
+  (436,359); search box EditText (470,833); "Google offered in: বাংলা".
+  BACK closes it.
+- QR Gen. (465,2131): "QR Code Generator" (540,989); Type spinner
+  (540,1087) = "URL"; Title EditText "Title (optional)" (540,1209); URL
+  EditText (540,1327); CLOSE (303,1449), GENERATE (776,1449). Do NOT tap
+  GENERATE (adds a QR code to the canvas).
+
+### New blank design entry — STILL NOT FOUND
+No clean "new design" entry exists anywhere checked (Add menu, More menu,
+Home/Theme presets, My projects). The aspect presets and the More menu are
+the only candidates and must NOT be tested on the user's open poster.
+Recorded explicitly; stop looking.
+
+### Poster rotation incident (2026-12-04 ~11:13 +06) — URGENT, UNRESOLVED
+During the C. Bezier tap the poster became rotated/tilted (~10°, text cut
+off on the left). Cause unclear (possibly the tap landed on a rotate
+control, or the "Zoom Rotate" feature interpreted it as a rotate gesture).
+Undo (183,163) was attempted twice but both runs were interrupted by the
+user picking up the phone (Muse app as a floating window + Provat keyboard
+up, messages "কতটুকু হয়েছে?" / "দ্রুত করো"). The Muse app was
+force-stopped twice per the user's authorization (nothing uninstalled or
+disabled). **The rotation is NOT yet confirmed fixed — verify with a
+screenshot and fix with Undo before any further mapping.** Nothing was
+saved or exported during this session; all added elements (date text,
+sticker, table, bezier curve, arrow) were removed via Undo/Cancel and the
+poster was verified intact after each removal until the rotation happened.
+
+### Session note
+Method: uiautomator dump + mappanel.sh (tap + dump + screenshot + pull in
+one SSH call, ~20–25 s per panel). Phone load ~16–23. Two user
+interruptions (phone picked up, Muse app foreground) in this session;
+force-stop com.facebook.aura + return to PixelLab per the user's
+authorization. Plain-ssh file writes to the Termux home fail with
+"Permission denied" — use `su -c "cat > …"` for phone-side file writes.
+Evidence screenshots: `shots/map-text-*.png`, `shots/map-add-*.png`,
+`shots/map-shape-*.png`, `shots/map-fix-rotate-*.png` (+ matching `.xml`
+dumps).
