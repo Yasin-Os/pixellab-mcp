@@ -84,3 +84,28 @@ Target screen: `1080x2400`
 | `keyevent` | `key` *(int or name like `BACK`, `HOME`, `ENTER`)*, `longpress` *(optional bool)* | `input keyevent [--longpress] <key>` |
 | `screenshot` | `filename` *(optional PNG filename)* | `screencap -p /data/data/com.termux/files/home/pixellab-mcp/screenshots/<file>.png` |
 | `get_screen_size` | *(none)* | `wm size` |
+
+## UI coordinates (verified)
+
+End-to-end flow verified 2026-12-04 on PixelLab ST v3.9.0 (1080x2400):
+Add menu -> Text tool -> Add Text -> Edit -> type "ঈদ মোবারক" -> OK (text
+on canvas) -> Save opens "Export & Save". Full map with screenshots:
+[`ui-coordinates.md`](ui-coordinates.md).
+
+Key verified coordinates:
+
+| Step | Button | (x, y) | Result |
+|---|---|---|---|
+| Add menu | New / Add (+) | (85, 160) | Opens Add-element menu (Text / Date / Sticker / Shapes / Gallery / Draw) |
+| Text tools | Text (T) | (327, 2295) | Bottom bar switches to Text tools row |
+| Add layer | Add Text (+) | (50, 2160) | Adds a "New Text" layer, selected |
+| Edit text | Edit | (350, 2160) | Text editor opens (Provat Bengali keyboard) |
+| Type | "ঈদ মোবারক" | see below | Text appears in field (Letters: 9) and on canvas |
+| Save | Save (floppy) | (800, 160) | Opens "Export & Save" sheet (JPG/PNG/WEBP/PDF, "Save to Photos", "Save as Project") |
+
+Bengali typing: `input text` is ASCII-only and the clipboard bridge does not
+respond, so type by tapping Provat keyboard keys. To get the independent
+vowel **ঈ**, LONG-PRESS the ী key (`input swipe 221 1668 221 1668 1200`) —
+a plain tap on ী inserts a standalone combining mark (dotted circle, wrong).
+Then tap: দ (45, 1670), space (594, 2215), ম (713, 2021), ো (1035, 1670),
+ব (540, 2021), া (111, 1834), র (328, 1666), ক (863, 1834).
